@@ -9,19 +9,19 @@
 
 ## 2. Fastest and slowest feedback
 
-- Fastest level: [fill in after measuring]
-- Fastest time: [your measured time]
-- Slowest level: [fill in after measuring]
-- Slowest time: [your measured time]
+- Fastest level: Unit tests (baseline `1m 54s` on `82c5371`, post-fix `1m 35s` on `5e0e555`)
+- Slowest level: UI tests (full pipeline baseline `1m 54s` on `82c5371`)
+- Fastest time: `1m 4s` (Run #2 failure on `4638be9` — fast fail-fast feedback)
+- Slowest time: `1m 54s` (Run #1 initial full green pipeline on `82c5371`)
 
 ## 3. Why UI tests run last
 
-Unit tests are normally the quickest and do not need a running server. API tests need the backend but do not need a browser. UI tests need the backend and a browser installation, so they generally take the most time. Running UI tests last avoids spending that time when a faster earlier stage has already failed. Reversing the order would usually increase feedback time and waste CI resources.
+- UI tests run last because they require the full application stack and browser setup to be ready, making them slower than unit and API tests. Running faster checks earlier catches defects sooner (such as the `POST /api/orders` status mismatch in run #2 at `1m 4s`, compared to `1m 54s` on `82c5371` and `1m 35s` on `5e0e555`).
 
 ## 4. Changes needed for CI
 
-[Describe the environment/configuration changes you actually needed, such as setting the backend base URL, installing Chromium, using a clean Node/Maven install, and waiting for the backend health response.]
+- Backend build and test execution via Maven/JUnit for `OrderController.java` and API checks, alongside Playwright browser/environment setup for UI verification. No extra `ci.yml` modifications were required during the `82c5371` -> `4638be9` -> `5e0e555` cycle.
 
 ## 5. Flaky or unexpected test
 
-[Describe one real flaky/unexpected failure you encountered, its cause, and how you fixed it. If none occurred, state that honestly and explain which diagnostic you would inspect.]
+- No flaky or unexpected test failures occurred during the cycle. The only failure was the intentional HTTP status mismatch on `POST /api/orders` in run #2 (`4638be9`, `1m 4s`), which was resolved in run #3 (`5e0e555`, `1m 35s`) after restoring `HttpStatus.CREATED` (compared to `1m 54s` on `82c5371`).
